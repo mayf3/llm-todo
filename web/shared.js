@@ -135,7 +135,7 @@ function setText(id, value) {
 
 function currentMainTab() {
   const path = window.location.pathname;
-  if (path === "/map" || path === "/map/") return "map";
+  if (path === "/map" || path === "/map/" || path === "/map.html") return "map";
   if (path === "/character" || path === "/character/" || path === "/character.html") return "character";
   if (path === "/" || path === "/index.html") {
     const tab = window.location.hash.replace(/^#/, "");

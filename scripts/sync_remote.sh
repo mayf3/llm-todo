@@ -56,9 +56,7 @@ fi
 
 # Option 3: Export web files as a tar archive (for manual deploy)
 ARCHIVE="$PROJECT_DIR/dist/llm_todo-web-$(date +%Y%m%d-%H%M%S).tar.gz"
-mkdir -p "$PROJECT_DIR/dist"
-tar -czf "$ARCHIVE" -C "$PROJECT_DIR/web" .
-echo "📦 Web archive created: $ARCHIVE ($(du -h "$ARCHIVE" | cut -f1))"
+python3 "$SCRIPT_DIR/export_web.py" --output "$ARCHIVE"
 
 echo ""
 green "=========================================="

@@ -498,50 +498,22 @@ function renderAchievements(achievements) {
           .join("");
 }
 
-function renderCharacter(character, state, history, skillTree) {
-  characterState.character = character;
-  characterState.state = state;
-  characterState.history = history;
-  characterState.skillTree = skillTree || { lines: safeItems(character.abilityLines), skills: abilityList(character), levelLegend: character.levelLegend || {} };
-  characterState.activeLineId = characterState.activeLineId || skillLines()[0]?.id || "";
-
-  renderProfile(character, state);
-  renderAbilityTags(character);
-  renderSkillKpis();
-  renderSkillTabs();
-  renderSkillTree();
-  renderTaskLists(state, history);
-  renderAchievements(character.achievements || []);
-}
-
 async function initCharacter() {
   setText("character-url", window.location.origin + "/character");
-  const [character, state, historyResult, skillTree] = await Promise.all([
+  const [character, state, historyResult] = await Promise.all([
     api("/api/character"),
     api("/api/state"),
     api("/api/history").catch(() => ({ tasks: [] })),
-    api("/api/skill-tree"),
   ]);
   const history = safeItems(historyResult.tasks).length ? historyResult : { tasks: safeItems(state.history) };
-  renderCharacter(character, state, history, skillTree);
 
-  document.getElementById("skill-tree-tabs").addEventListener("click", (event) => {
-    const button = event.target.closest("button[data-line]");
-    if (!button) return;
-    characterState.activeLineId = button.dataset.line;
-    characterState.selectedSkillId = "";
-    renderSkillTabs();
-    renderSkillTree();
-  });
-
-  document.getElementById("skill-tree").addEventListener("click", (event) => {
-    const button = event.target.closest("button[data-skill]");
-    if (!button) return;
-    characterState.selectedSkillId = button.dataset.skill;
-    renderSkillTree();
-  });
-
-  window.addEventListener("resize", drawSkillLinks);
+  // The interactive tree belongs to the map. The profile already has its own legend.
+  characterState.character = character;
+  characterState.skillTree.levelLegend = character.levelLegend || fallbackLevelLegend;
+  renderProfile(character, state);
+  renderAbilityTags(character);
+  renderTaskLists(state, history);
+  renderAchievements(character.achievements || []);
 }
 
 // Only auto-init on character page

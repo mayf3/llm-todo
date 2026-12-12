@@ -249,9 +249,9 @@ async function initMapSkillTree() {
   if (!skillTreeContainer) return; // skill tree section not present
 
   const [character, skillTree, state, historyResult] = await Promise.all([
-    api("/api/character").catch(() => ({})),
-    api("/api/skill-tree").catch(() => ({ lines: [], skills: [], kpis: [], levelLegend: {} })),
-    api("/api/state").catch(() => ({ tasks: [] })),
+    api("/api/character"),
+    api("/api/skill-tree"),
+    api("/api/state"),
     api("/api/history").catch(() => ({ tasks: [] })),
   ]);
 
@@ -302,7 +302,9 @@ async function initMap() {
   });
 
   // Initialize skill tree (from character.js)
-  await initMapSkillTree();
+  await initMapSkillTree().catch((error) => {
+    setText("skill-tree", "技能树加载失败：" + error.message);
+  });
 }
 
 initMap().catch((error) => {
