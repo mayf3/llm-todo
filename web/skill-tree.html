@@ -323,6 +323,7 @@
     </div>
   </div>
 
+  <script src="/shared.js"></script>
   <script>
     const LEVEL_COLORS = {
       'gray': '#484f58',
@@ -356,13 +357,12 @@
 
     async function init() {
       try {
-        const res = await fetch('/api/skill-tree');
-        const data = await res.json();
+        const data = await api('/api/skill-tree');
 
         state.trees = data.skillTrees || {};
         state.lines = data.lines || Object.values(state.trees);
         state.skills = data.skills || [];
-        state.edges = data.edges || [];
+        state.edges = data.dependencies || data.edges || [];
         state.summary = data.summary || {};
         state.kpis = data.kpis || [];
         state.levelLegend = data.levelLegend || {};
@@ -383,10 +383,11 @@
         const lineIds = Object.keys(state.trees);
         if (lineIds.length > 0) {
           activateLine(lineIds[0]);
+        } else {
+          setText('st-tree', '暂无技能数据');
         }
       } catch (err) {
-        document.getElementById('st-tree').innerHTML =
-          `<div class="st-empty">❌ 加载失败：${err.message}</div>`;
+        setText('st-tree', '加载失败：' + err.message);
       }
     }
 
@@ -551,7 +552,7 @@
           <h3>前置依赖</h3>
           <ul>${depEdges.map(e => {
             const dep = state.skills.find(s => s.id === e.from);
-            return `<li>${dep ? dep.marker + ' ' + (dep.title || dep.name) : e.from}</li>`;
+            return `<li>${dep ? (dep.levelMarker || dep.marker || '') + ' ' + (dep.title || dep.name) : e.from}</li>`;
           }).join('')}</ul>
         </div>` : ''}
 
